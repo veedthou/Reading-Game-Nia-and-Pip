@@ -107,9 +107,53 @@ function apply(){const r=document.documentElement.style;r.setProperty("--size",s
 function screen(...kids){stop();app.replaceChildren(...kids.filter(Boolean));window.scrollTo(0,0)}
 function head(title,i,n){return el("div",{},el("div",{class:"row"},btn("← Map",home)),el("h1",{},title),i!=null?el("p",{},`Step ${i+1} of ${n}`):null)}
 function picker(label,opts,val,fn){const s=el("select",{onchange:e=>{fn(+e.target.value);save();apply()}},...opts.map(([v,t])=>el("option",{value:v,selected:v==val},t)));return el("label",{},label+" ",s)}
+function scene(n){
+ const sky=["#2b2f8f","#5b3fb0","#e0527a","#ff9f43","#35b7ff"][n];
+ const win=n==4?"#ffe600":"#23233a";
+ const cap=n==4?"WE DID IT!":n?"IT'S GLOWING!":"THE LANTERN IS OUT!";
+ const label=`Comic picture: Nia points up at the mountain lantern, holding her teddy bear. ${n==4?"The lantern is blazing and the village windows are lit.":n?"The lantern is glowing. "+n+" of 4 games done.":"The lantern is dark."}`;
+ let rays="";for(let i=0;i<24;i+=2){const a=i*Math.PI/12,b=(i+1)*Math.PI/12,p=t=>`${(285+420*Math.cos(t)).toFixed(0)} ${(80+420*Math.sin(t)).toFixed(0)}`;rays+=`M285 80L${p(a)}L${p(b)}z`}
+ const house=(x,y)=>`<path d="M${x-3} ${y}l20-18 20 18z" fill="#e8384f"/><rect x="${x}" y="${y}" width="34" height="25" fill="#fff1d0"/><rect x="${x+11}" y="${y+7}" width="12" height="11" fill="${win}"/>`;
+ const star=Array.from({length:24},(_,k)=>{const r=k%2?20+n*4:30+n*8,a=k*Math.PI/12;return `${(285+r*Math.cos(a)).toFixed(1)},${(82+r*Math.sin(a)).toFixed(1)}`}).join(" ");
+ const burst=n?`<polygon points="${star}" fill="#ffe600"/>`:"";
+ const d=document.createElement("div");
+ d.innerHTML=`<svg viewBox="0 0 400 270" role="img" aria-label="${label}" style="display:block;width:100%;height:auto;margin-top:8px;background:#111">
+ <defs><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="#000" opacity=".18"/></pattern></defs>
+ <rect width="400" height="270" fill="${sky}"/>
+ <path d="${rays}" fill="#fff" opacity="${.08+n*.04}"/>
+ <rect width="400" height="270" fill="url(#dots)"/>
+ <g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M140 232L285 100 410 205V270H140z" fill="#8a63d2"/>
+ <path d="M258 125L285 100 314 124 300 120 290 134 278 120z" fill="#fff"/>
+ <path d="M-5 200Q90 160 190 215T405 205V275H-5z" fill="#2fbf71"/>
+ ${burst}
+ <path d="M276 59q9-14 18 0" fill="none"/><path d="M267 70l18-13 18 13z" fill="#e8384f"/><rect x="272" y="70" width="26" height="30" fill="${n?"#fff6a8":"#6d7290"}"/><path d="M285 70v30"/><rect x="267" y="100" width="36" height="9" fill="#e8384f"/>
+ ${house(266,212)}${house(312,222)}${house(356,206)}
+ <path d="M-5 250Q120 228 230 256T405 248V275H-5z" fill="#178a57"/>
+ <circle cx="68" cy="108" r="19" fill="#2b1b17"/><circle cx="134" cy="108" r="19" fill="#2b1b17"/>
+ <path d="M86 225L72 250M112 225l18 23" stroke="#111" stroke-width="21"/><path d="M86 225L72 250M112 225l18 23" stroke="#2457c5" stroke-width="13"/>
+ <path d="M60 255h18M126 253h18" stroke="#111" stroke-width="14"/>
+ <path d="M84 165Q40 170 30 215L82 207z" fill="#e8384f"/>
+ <path d="M82 164q18-9 38 0l10 65q-29 12-60 0z" fill="#ffc400"/>
+ <circle cx="101" cy="128" r="33" fill="#bd8259"/>
+ <path d="M68 130Q62 90 101 90Q142 91 134 130Q128 106 112 108Q92 122 68 130z" fill="#2b1b17"/>
+ <ellipse cx="91" cy="130" rx="6" ry="8" fill="#fff" stroke-width="2.5"/><ellipse cx="116" cy="129" rx="6" ry="8" fill="#fff" stroke-width="2.5"/>
+ <g fill="#111" stroke="none"><circle cx="93" cy="128" r="3.8"/><circle cx="118" cy="127" r="3.8"/></g>
+ <path d="M84 118l13-4M110 113l13 3" fill="none"/>
+ <path d="M92 146q11 14 23-2z" fill="#fff" stroke-width="3"/>
+ <path d="M118 176L152 158 176 132" fill="none" stroke="#111" stroke-width="19"/><path d="M118 176L152 158 176 132" fill="none" stroke="#ffc400" stroke-width="11"/>
+ <circle cx="179" cy="128" r="9" fill="#bd8259"/><path d="M182 122l10-10" stroke="#111" stroke-width="9"/><path d="M182 122l10-10" stroke="#bd8259" stroke-width="3"/>
+ <g transform="translate(150 204)" fill="#c98b4e"><circle cx="-14" cy="-28" r="8"/><circle cx="14" cy="-28" r="8"/><ellipse cy="18" rx="18" ry="20"/><circle cy="-15" r="19"/><circle cx="-13" cy="37" r="8"/><circle cx="13" cy="37" r="8"/><ellipse cy="-8" rx="9" ry="7" fill="#f6dcae" stroke-width="2.5"/><g fill="#111" stroke="none"><circle cx="-7" cy="-19" r="3"/><circle cx="7" cy="-19" r="3"/><ellipse cy="-10" rx="3.5" ry="2.5"/></g></g>
+ <path d="M80 176Q84 214 138 206" fill="none" stroke="#111" stroke-width="19"/><path d="M80 176Q84 214 138 206" fill="none" stroke="#ffc400" stroke-width="11"/><circle cx="140" cy="206" r="8" fill="#bd8259"/>
+ <rect x="10" y="10" width="${cap.length*13+28}" height="36" fill="#fff"/>
+ </g>
+ <text x="24" y="34" font-family="Verdana,Arial,sans-serif" font-size="17" font-weight="bold" letter-spacing=".5" fill="#111">${cap}</text>
+ <rect x="3" y="3" width="394" height="264" fill="none" stroke="#111" stroke-width="6"/></svg>`;
+ return d.firstElementChild;
+}
 function home(){
  const L=LEVELS[st.level];
- screen(el("h1",{},"Nia and Pip: The Lantern Trail"),
+ screen(scene(GAMES.filter(g=>st.done[st.level+g[0]]).length),el("h1",{},"Nia and Pip: The Lantern Trail"),
  el("p",{},"The mountain lantern has gone out. Help Nia and her stuffed teddy bear, Pip, light it again. Each game you finish adds a friend to the backpack."),
  el("div",{class:"row"},...LEVELS.map((l,i)=>btn(l.name,()=>{st.level=i;save();home()},{class:i==st.level?"primary":"","aria-pressed":String(i==st.level)}))),
  el("p",{class:"small"},`${L.name}: ${L.note}`),
