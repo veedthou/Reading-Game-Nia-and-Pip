@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nia and Pip: The Lantern Trail</title>
+<style>
+:root{--bg:#fbf6e9;--card:#fffdf6;--ink:#22303a;--accent:#1f6f78;--soft:#e4f0ee;--good:#2e6b30;--warm:#9a4a12;--size:20px;--space:.04em}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,Tahoma,Arial,sans-serif;font-size:var(--size);letter-spacing:var(--space);word-spacing:.12em;line-height:1.7;text-align:left}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.45em;line-height:1.3;margin:.3em 0}h2{font-size:1.2em;margin:.2em 0}
+button,select,input{font:inherit;letter-spacing:inherit;color:var(--ink)}
+button{background:var(--card);border:3px solid var(--accent);border-radius:14px;padding:10px 16px;cursor:pointer;min-height:52px;text-align:left}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #e0912f;outline-offset:2px}
+button.primary{background:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;border:2px solid #e8dfc6}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.col{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.slot{min-height:60px;border:3px dashed #9bb8b4;border-radius:14px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{background:var(--soft);border-radius:14px;padding:12px;margin:12px 0}
+.msg:empty{display:none}
+.good{color:var(--good);font-weight:bold}.try{color:var(--warm);font-weight:bold}
+.hl{background:#ffe38a;border-radius:6px}
+.right{border-color:var(--good);background:#e6f3e2}
+input[type=text]{width:100%;border:3px solid var(--accent);border-radius:14px;padding:12px;background:#fff}
+.small{font-size:.8em}
+select{border:2px solid var(--accent);border-radius:10px;background:#fff;padding:6px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const W=(w,parts,means,clue,ex)=>({w,parts,means,clue,ex});
+const C=(w,s,choices,why)=>({w,s,choices,why}); // first choice is correct
+const LEVELS=[
+{name:"Trailhead",note:"warm-up words",
+words:[
+W("unhelpful",["un","help","ful"],["not","give aid","full of"],"not giving any help","A torn map is unhelpful."),
+W("rebuild",["re","build"],["again","make"],"to make something again","We can rebuild the fort."),
+W("preview",["pre","view"],["before","look"],"a look at something before it starts","Nia got a preview of the trail."),
+W("careless",["care","less"],["attention","without"],"without paying attention","A careless step can trip you."),
+W("kindness",["kind","ness"],["gentle and caring","the state of being"],"being gentle and caring","Her kindness made a new friend."),
+W("disagree",["dis","agree"],["not","think the same"],"to not think the same way","Friends can disagree and still care.")],
+extra:["ing","mis","er","est"],
+clues:[
+C("brave","Nia was scared, but she was brave and crossed the dark bridge anyway.",["doing something even when scared","very sleepy","hard to find"],"The words \"scared, but\" and \"anyway\" show she kept going."),
+C("enormous","The enormous tree was so wide that ten children could not reach around it.",["very big","very old","very noisy"],"Ten children could not reach around it."),
+C("whisper","\"Whisper,\" said Nia. \"If we talk loudly, the owl will wake.\"",["speak very softly","run very fast","sing a song"],"It is the opposite of talking loudly."),
+C("exhausted","After climbing all day, Pip was exhausted and fell asleep standing up.",["very tired","very happy","very hungry"],"He climbed all day and fell asleep."),
+C("ancient","The ancient gate was covered in moss and had stood for a thousand years.",["very old","brand new","bright green"],"It had stood for a thousand years."),
+C("cheap or thrifty","Which word sounds kinder for someone who saves money carefully?",["thrifty","cheap","Both sound the same"],"Both are about saving money. \"Thrifty\" sounds like praise. \"Cheap\" sounds like a complaint.")],
+story:{title:"The Dark Bridge",text:["Nia tucked Pip, her stuffed teddy bear,","into her backpack.","The lantern on the hill","had gone out,","and the village could not see the path home.","At the old bridge,","the boards creaked.","Nia's knees shook.","\"I can be scared and still go,\"","she told Pip.","Then she took one careful step,","and then another."],
+qs:[["Why does Nia go up the hill?",["The lantern had gone out","She lost her backpack","She wanted to sleep"]],["How does Nia feel at the bridge?",["Scared","Bored","Angry"]],["What shows that Nia has courage?",["She keeps going while scared","She never feels afraid","She runs home"]]]}},
+{name:"Climb",note:"longer words",
+words:[
+W("fearlessness",["fear","less","ness"],["being afraid","without","the state of being"],"the state of being without fear","The crowd cheered her fearlessness."),
+W("misunderstand",["mis","understand"],["wrongly","get the meaning"],"to get the meaning wrong","Read it again so you do not misunderstand."),
+W("transport",["trans","port"],["across","carry"],"to carry from one place to another","Boats transport people over the river."),
+W("invisible",["in","vis","ible"],["not","see","able to be"],"not able to be seen","The wind is invisible."),
+W("unbreakable",["un","break","able"],["not","crack apart","able to be"],"not able to be broken","Their promise felt unbreakable."),
+W("disappear",["dis","appear"],["the opposite of","come into sight"],"to go out of sight","The stars disappear at sunrise.")],
+extra:["re","ful","pre","ment"],
+clues:[
+C("reluctant","Pip's button eyes seemed reluctant, as if he did not want to enter the cave.",["not wanting to do something","eager to begin","unable to see"],"\"As if he did not want to\" explains the word."),
+C("determined","The path was steep, but Nia was determined and would not turn back.",["firmly decided to keep going","completely lost","a little bit silly"],"She would not turn back."),
+C("scarce","Water was scarce on the mountain, so they shared every last sip.",["hard to get because there is little","very cold","easy to find"],"They had to share every sip."),
+C("observe","Nia stayed still to observe the deer, noticing its ears, legs, and tail.",["watch closely","chase away","draw a map of"],"She stayed still and noticed details."),
+C("vanish","One moment the trail was there. The next, fog made it vanish.",["go out of sight","grow wider","turn muddy"],"It was there, and then the fog hid it."),
+C("curious or nosy","Which word sounds kinder for someone who asks many questions?",["curious","nosy","Both sound the same"],"\"Curious\" sounds like praise. \"Nosy\" sounds like a complaint.")],
+story:{title:"The Cave of Echoes",text:["The trail led Nia and Pip","into a cave","where every sound came back twice.","\"Turn back!\"","a voice boomed.","Nia's heart pounded,","but she stopped to listen.","The voice was small","and it was crying.","Behind a rock","sat a lost young goat,","and the cave had made its bleats sound huge.","Nia could have hurried past.","Instead,","she gave the goat her scarf","and led it toward the light."],
+qs:[["What made the small voice sound huge?",["The echo in the cave","A giant","The wind in the trees"]],["What does Nia do before deciding what is happening?",["She stops to listen","She hides in her backpack","She shouts back"]],["What is the best lesson of this part?",["Brave people can stop, listen, and help","Caves are always safe","Never wear a scarf"]]]}},
+{name:"Summit",note:"6th grade words with Latin and Greek parts",
+words:[
+W("inspector",["in","spect","or"],["into","look","a person who"],"a person who looks closely into things","The inspector checked every board."),
+W("prediction",["pre","dict","ion"],["before","say","the act or result of"],"something said before it happens","Her prediction of rain was right."),
+W("construction",["con","struct","ion"],["together","build","the act or result of"],"the act of building","Construction of the tower took a year."),
+W("interrupt",["inter","rupt"],["between","break"],"to break in while something is happening","Please do not interrupt the story."),
+W("destructive",["de","struct","ive"],["undo","build","tending to"],"causing great damage","The destructive storm knocked down trees."),
+W("telescope",["tele","scope"],["far","look at"],"a tool for seeing far away","Nia saw the village through a telescope.")],
+extra:["port","ex","able","graph"],
+clues:[
+C("resilient","Nia fell twice, but she was resilient: she brushed herself off and tried again.",["able to recover and keep going","easy to upset","very quiet"],"The part after the colon shows what she did."),
+C("perilous","The ledge was perilous; one wrong step could send a climber tumbling.",["dangerous","comfortable","beautiful"],"One wrong step could make a climber fall."),
+C("hesitate","Do not hesitate, the guide warned. If you wait too long, the tide will cover the path.",["pause before acting","shout loudly","look behind you"],"\"If you wait too long\" is the clue."),
+C("abundant","Unlike the bare cliffs, the valley had abundant berries, enough for everyone twice over.",["more than enough","very few","sour"],"\"Unlike the bare cliffs\" and \"enough for everyone twice over.\""),
+C("conceal","Thick vines helped conceal the door, so travelers walked right past it.",["hide","open","decorate"],"Travelers did not notice the door."),
+C("confident or arrogant","Which word describes someone who trusts their skills without looking down on others?",["confident","arrogant","Both mean the same"],"\"Arrogant\" means acting better than others, so it has a negative feel.")],
+story:{title:"The Summit Lantern",text:["At the summit,","the great lantern stood cold and dark.","Its glass was cracked,","and the wind was fierce.","Nia's first match went out.","So did her second.","\"I predict we will fail,\"","she imagined Pip saying.","\"Then let's change the prediction,\"","she answered.","She built a wall of flat stones","to block the wind,","struck her last match,","and shielded the flame with both hands.","Far below,","one window after another began to glow","as the village answered her light."],
+qs:[["Why did the first matches go out?",["The wind was fierce","The matches were painted","Pip blew them out"]],["How does Nia solve the problem?",["She builds a wall to block the wind","She waits until summer","She asks the village to climb up"]],["What does \"let's change the prediction\" mean?",["Let's act so that we do not fail","Let's guess a different number","Let's go home"]]]}}
+];
+const GAMES=[["build","Word Forge","Build words from parts","🐰"],["clue","Trail Clues","Find what words mean","🦉"],["spell","Spell Bridge","Spell the words","🐢"],["story","Story Lantern","Read and think","🦁"]];
+let st={level:0,done:{},size:20,space:.04,rate:.8};
+try{Object.assign(st,JSON.parse(localStorage.getItem("lantern")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("lantern",JSON.stringify(st))}catch(e){}};
+const app=document.getElementById("app");
+const canSpeak="speechSynthesis"in window;
+let token=0;
+function stop(){token++;if(canSpeak)speechSynthesis.cancel()}
+function say(t,onend){if(!canSpeak)return;const u=new SpeechSynthesisUtterance(t);u.rate=st.rate;u.lang="en-US";if(onend)u.onend=onend;speechSynthesis.speak(u)}
+function el(tag,attrs={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k.startsWith("on"))n[k]=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?"":v)}n.append(...kids.filter(k=>k!=null&&k!==false));return n}
+const btn=(label,fn,attrs={})=>el("button",{type:"button",onclick:fn,...attrs},label);
+const listen=(t,label="🔊 Hear it")=>canSpeak?btn(label,()=>{stop();say(t)}):null;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function apply(){const r=document.documentElement.style;r.setProperty("--size",st.size+"px");r.setProperty("--space",st.space+"em")}
+function screen(...kids){stop();app.replaceChildren(...kids.filter(Boolean));window.scrollTo(0,0)}
+function head(title,i,n){return el("div",{},el("div",{class:"row"},btn("← Map",home)),el("h1",{},title),i!=null?el("p",{},`Step ${i+1} of ${n}`):null)}
+function picker(label,opts,val,fn){const s=el("select",{onchange:e=>{fn(+e.target.value);save();apply()}},...opts.map(([v,t])=>el("option",{value:v,selected:v==val},t)));return el("label",{},label+" ",s)}
+function home(){
+ const L=LEVELS[st.level];
+ screen(el("h1",{},"Nia and Pip: The Lantern Trail"),
+ el("p",{},"The mountain lantern has gone out. Help Nia and her stuffed teddy bear, Pip, light it again. Each game you finish adds a friend to the backpack."),
+ el("div",{class:"row"},...LEVELS.map((l,i)=>btn(l.name,()=>{st.level=i;save();home()},{class:i==st.level?"primary":"","aria-pressed":String(i==st.level)}))),
+ el("p",{class:"small"},`${L.name}: ${L.note}`),
+ el("div",{class:"col"},...GAMES.map(([id,name,desc,pal])=>btn(`${st.done[st.level+id]?"⭐ ":""}${name}: ${desc}`,()=>({build,clue,spell,story})[id](0)))),
+ el("div",{class:"card"},el("h2",{},"Backpack"),el("p",{},GAMES.filter(g=>st.done[st.level+g[0]]).map(g=>g[3]).join("  ")||"Empty for now. Pip is waiting for friends.")),
+ el("div",{class:"card"},el("h2",{},"Make it comfortable"),el("div",{class:"row"},
+  picker("Text size",[[18,"Small"],[20,"Medium"],[24,"Large"],[28,"Extra large"]],st.size,v=>st.size=v),
+  picker("Letter space",[[0,"Normal"],[.04,"A little more"],[.1,"Wide"]],st.space,v=>st.space=v),
+  canSpeak?picker("Voice speed",[[.6,"Slow"],[.8,"Steady"],[1,"Normal"]],st.rate,v=>st.rate=v):null)));
+}
+function win(id){st.done[st.level+id]=true;save();const g=GAMES.find(x=>x[0]==id);screen(head("You did it!"),el("div",{class:"card"},el("p",{},`${g[3]} A new friend climbs into the backpack. You stuck with it, and that is courage.`),btn("Back to the map",home,{class:"primary"})))}
+const nextBtn=fn=>btn("Next →",fn,{class:"primary"});
+function build(i){
+ const L=LEVELS[st.level],it=L.words[i];let picked=[];
+ const tiles=shuffle([...it.parts,...shuffle(L.extra.filter(x=>!it.parts.includes(x))).slice(0,2)]);
+ const slot=el("div",{class:"slot","aria-live":"polite"}),msg=el("div",{class:"msg","aria-live":"polite"}),after=el("div",{class:"row"}),bank=el("div",{class:"row"});
+ const draw=()=>{slot.replaceChildren(...picked.map((p,k)=>btn(p.t,()=>{p.b.disabled=false;picked.splice(k,1);draw()})));if(!picked.length)slot.append("Tap the parts in order")};
+ tiles.forEach(t=>{const b=btn(t,()=>{b.disabled=true;picked.push({t,b});msg.textContent="";draw()});bank.append(b)});
+ const check=btn("Check",()=>{
+  if(picked.map(p=>p.t).join("+")===it.parts.join("+")){
+   [...bank.children,...slot.children].forEach(b=>b.disabled=true);check.disabled=true;
+   msg.replaceChildren(el("div",{class:"good"},`Yes! ${it.w}`),el("div",{},it.parts.map((p,k)=>`${p} = ${it.means[k]}`).join("  •  ")),el("div",{},it.ex));
+   after.append(...[listen(`${it.w}. ${it.ex}`),nextBtn(()=>i+1<L.words.length?build(i+1):win("build"))].filter(Boolean));
+  }else msg.replaceChildren(el("span",{class:"try"},"Not yet. "),`The first part is "${it.parts[0]}". Tap a part in the box to take it back.`);
+ },{class:"primary"});
+ draw();
+ screen(head("Word Forge",i,L.words.length),el("div",{class:"card"},el("p",{},`Build a word that means: ${it.clue}.`),el("div",{class:"row"},listen(`Build a word that means ${it.clue}`)),slot,bank,el("div",{class:"row"},check),msg,after));
+}
+function quiz(box,choices,why,onRight){
+ const msg=el("div",{class:"msg","aria-live":"polite"}),col=el("div",{class:"col"});
+ shuffle(choices).forEach(c=>{const row=el("div",{class:"row"});const b=btn(c,()=>{
+  if(c===choices[0]){b.classList.add("right");col.querySelectorAll("button.pick").forEach(x=>x.disabled=true);msg.replaceChildren(el("span",{class:"good"},"Yes! "),why);onRight()}
+  else{b.disabled=true;msg.replaceChildren(el("span",{class:"try"},"Good try. "),"Read it once more and hunt for a clue.")}
+ },{class:"pick"});row.append(b);const h=listen(c,"🔊");if(h){h.setAttribute("aria-label","Hear: "+c);row.append(h)}col.append(row)});
+ box.append(col,msg);
+}
+function clue(i){
+ const L=LEVELS[st.level],it=L.clues[i],pair=it.w.includes(" or ");
+ const box=el("div",{class:"card"},el("p",{},it.s),el("div",{class:"row"},listen(it.s)),el("h2",{},pair?"Pick one:":`What does "${it.w}" mean?`));
+ quiz(box,it.choices,it.why,()=>box.append(nextBtn(()=>i+1<L.clues.length?clue(i+1):win("clue"))));
+ screen(head("Trail Clues",i,L.clues.length),box);
+}
+function spell(i){
+ const L=LEVELS[st.level],it=L.words[i];let tries=0;
+ const box=el("div",{class:"card"});
+ const look=()=>{box.replaceChildren(el("p",{},"1. Look. Say each part out loud."),el("h2",{},it.parts.join(" · ")),el("p",{},`${it.w}: ${it.clue}.`),el("div",{class:"row"},listen(it.w),btn("Hide it. I'm ready to spell",type,{class:"primary"})))};
+ const type=()=>{stop();const input=el("input",{type:"text",autocomplete:"off",autocorrect:"off",autocapitalize:"none",spellcheck:"false","aria-label":"Type the word"}),msg=el("div",{class:"msg","aria-live":"polite"}),after=el("div",{class:"row"});let solved=false;
+  const check=()=>{if(solved)return;const v=input.value.trim().toLowerCase();if(!v)return;
+   if(v===it.w){solved=true;input.disabled=true;msg.replaceChildren(el("span",{class:"good"},"Bridge plank placed! "),it.parts.join(" + ")+" = "+it.w);after.append(nextBtn(()=>i+1<L.words.length?spell(i+1):win("spell")))}
+   else{tries++;let k=0,pos=0;while(k<it.parts.length&&v.startsWith(it.parts[k],pos)){pos+=it.parts[k].length;k++}
+    msg.replaceChildren(el("span",{class:"try"},"Almost. "),k<it.parts.length?`Check part ${k+1}.`:"There are some extra letters at the end.",tries>1?` The parts are ${it.parts.join(" · ")}.`:"")}};
+  input.onkeydown=e=>{if(e.key==="Enter")check()};
+  box.replaceChildren(...[el("p",{},"2. Spell the word that means: "+it.clue+"."),input,el("div",{class:"row"},listen(it.w,"🔊 Hear the word"),btn("Check",check,{class:"primary"}),btn("Peek again",look)),msg,after].filter(Boolean));input.focus()};
+ look();screen(head("Spell Bridge",i,L.words.length),box);
+}
+function story(){
+ const S=LEVELS[st.level].story;
+ const spans=S.text.map(p=>el("span",{},p));
+ const text=el("p",{});spans.forEach(s=>text.append(s," "));
+ const lines=btn("Show one phrase per line",()=>{const on=spans[0].style.display!=="block";spans.forEach(s=>{s.style.display=on?"block":"inline"});lines.textContent=on?"Show as a paragraph":"Show one phrase per line"});
+ const read=()=>{stop();const mine=token;const step=k=>{if(mine!==token)return;spans.forEach(s=>s.classList.remove("hl"));if(k>=spans.length)return;spans[k].classList.add("hl");say(S.text[k],()=>step(k+1))};step(0)};
+ const q=n=>{const box=el("div",{class:"card"},el("h2",{},`Question ${n+1} of ${S.qs.length}`),el("p",{},S.qs[n][0]),el("div",{class:"row"},listen(S.qs[n][0])));
+  quiz(box,S.qs[n][1],"You found it in the story.",()=>box.append(nextBtn(()=>n+1<S.qs.length?qa.replaceChildren(q(n+1)):win("story"))));return box};
+ const qa=el("div",{});
+ const start=btn("I read it twice. Ask me!",()=>{start.disabled=true;qa.replaceChildren(q(0))},{class:"primary"});
+ screen(head("Story Lantern"),el("div",{class:"card"},el("h2",{},S.title),el("p",{class:"small"},"Listen once while you follow along. Then read it aloud yourself."),el("div",{class:"row"},canSpeak?btn("▶ Read with me",read):null,canSpeak?btn("■ Stop",()=>{stop();spans.forEach(s=>s.classList.remove("hl"))}):null,lines),text),el("div",{class:"row"},start),qa);
+}
+apply();home();
+</script>
+</body>
+</html>
