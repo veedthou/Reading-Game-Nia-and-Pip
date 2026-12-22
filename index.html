@@ -90,6 +90,12 @@ C("confident or arrogant","Which word describes someone who trusts their skills 
 story:{title:"The Summit Lantern",text:["At the summit,","the great lantern stood cold and dark.","Its glass was cracked,","and the wind was fierce.","Nia's first match went out.","So did her second.","\"I predict we will fail,\"","she imagined Pip saying.","\"Then let's change the prediction,\"","she answered.","She built a wall of flat stones","to block the wind,","struck her last match,","and shielded the flame with both hands.","Far below,","one window after another began to glow","as the village answered her light."],
 qs:[["Why did the first matches go out?",["The wind was fierce","The matches were painted","Pip blew them out"]],["How does Nia solve the problem?",["She builds a wall to block the wind","She waits until summer","She asks the village to climb up"]],["What does \"let's change the prediction\" mean?",["Let's act so that we do not fail","Let's guess a different number","Let's go home"]]]}}
 ];
+LEVELS[0].fact={title:"True Facts: Why Lanterns Have Glass",text:["A lantern holds a flame.","The flame needs air","to keep burning.","Strong wind can blow it out.","Glass sides block the wind.","Small openings","still let air get in.","The glass is clear,","so the light can shine through."],
+qs:[["What does a flame need to keep burning?",["Air","Glass","Darkness"]],["What would most likely happen if a lantern had no openings at all?",["The flame would go out","The flame would grow huge","The glass would turn into wood"]]]};
+LEVELS[1].fact={title:"True Facts: Lighthouses",text:["A lighthouse is a tall tower","with a bright light on top.","It helps sailors at night.","The light can warn them","about rocks or shallow water.","Many lighthouses flash","in their own special pattern.","Sailors can check the pattern","on a chart","to learn which lighthouse they see."],
+qs:[["Why is the light placed high on a tower?",["So ships can see it from far away","So birds can rest on it","So the rocks stay warm"]],["Why is it useful for nearby lighthouses to flash differently?",["Sailors can work out where they are","The lights use no power","The towers can be shorter"]]]};
+LEVELS[2].fact={title:"True Facts: A Clever Lens",text:["In the 1820s,","a French scientist named Augustin Fresnel","designed a new kind of lens","for lighthouses.","Instead of one thick piece of glass,","it used rings of glass.","The rings bent the light","into a strong beam.","The lens was thinner and lighter","than a solid lens","of the same strength,","and sailors could see the light","from much farther away."],
+qs:[["How was the Fresnel lens different from a solid lens?",["It used rings of glass and was lighter","It was made of wood","It made its own flame"]],["Why would many lighthouses want this lens?",["A stronger beam could warn ships sooner","A heavier lens is easier to move","Sailors no longer needed to look"]]]};
 const GAMES=[["build","Word Forge","Build words from parts","🐰"],["clue","Trail Clues","Find what words mean","🦉"],["spell","Spell Bridge","Spell the words","🐢"],["story","Story Lantern","Read and think","🦁"]];
 let st={level:0,done:{},size:20,space:.04,rate:.8};
 try{Object.assign(st,JSON.parse(localStorage.getItem("lantern")||"{}"))}catch(e){}
@@ -105,7 +111,7 @@ const listen=(t,label="🔊 Hear it")=>canSpeak?btn(label,()=>{stop();say(t)}):n
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function apply(){const r=document.documentElement.style;r.setProperty("--size",st.size+"px");r.setProperty("--space",st.space+"em")}
 function screen(...kids){stop();app.replaceChildren(...kids.filter(Boolean));window.scrollTo(0,0)}
-const HELP={"Word Forge":"Tap the word parts in order. Then tap Check.","Trail Clues":"Read the sentence. Then tap the best answer.","Spell Bridge":"Look at the word. Tap Hide it. Type the word, then tap Check.","Story Lantern":"Tap Read with me. Read the story again yourself. Then tap I read it twice."};
+const HELP={"Word Forge":"Tap the word parts in order. Then tap Check.","Trail Clues":"Read the sentence. Then tap the best answer.","Spell Bridge":"Look at the word. Tap Hide it. Type the word, then tap Check.","Story Lantern":"Tap Read with me. Read it again yourself. Then tap I read it twice. There are two parts: a story, then true facts."};
 const HOW=["Tap a level: Trailhead, Climb, or Summit.","Tap a game.","Follow the words at the top of the game.","Tap Next to keep going.","Tap Map to go back."];
 const MEANS=[["Trailhead","Start here. The easiest words."],["Climb","The middle level. Longer words."],["Summit","The top level. The hardest words."]];
 function guide(){return el("div",{class:"card"},el("h2",{},"How to play"),el("ol",{},...HOW.map(t=>el("li",{},t))),el("h2",{},"What the levels mean"),...MEANS.map(([a,b])=>el("p",{},el("strong",{},a+": "),b)),el("div",{class:"row"},listen("How to play. "+HOW.join(" ")+" What the levels mean. "+MEANS.map(m=>m.join(". ")).join(" "),"🔊 Hear the directions")))}
@@ -216,17 +222,17 @@ function spell(i){
   box.replaceChildren(...[el("p",{},"2. Spell the word that means: "+it.clue+"."),input,el("div",{class:"row"},listen(it.w,"🔊 Hear the word"),btn("Check",check,{class:"primary"}),btn("Peek again",look)),msg,after].filter(Boolean));input.focus()};
  look();screen(head("Spell Bridge",i,L.words.length),box);
 }
-function story(){
- const S=LEVELS[st.level].story;
+function story(_,fact){
+ const S=LEVELS[st.level][fact?"fact":"story"];
  const spans=S.text.map(p=>el("span",{},p));
  const text=el("p",{});spans.forEach(s=>text.append(s," "));
  const lines=btn("Show one phrase per line",()=>{const on=spans[0].style.display!=="block";spans.forEach(s=>{s.style.display=on?"block":"inline"});lines.textContent=on?"Show as a paragraph":"Show one phrase per line"});
  const read=()=>{stop();const mine=token;const step=k=>{if(mine!==token)return;spans.forEach(s=>s.classList.remove("hl"));if(k>=spans.length)return;spans[k].classList.add("hl");say(S.text[k],()=>step(k+1))};step(0)};
  const q=n=>{const box=el("div",{class:"card"},el("h2",{},`Question ${n+1} of ${S.qs.length}`),el("p",{},S.qs[n][0]),el("div",{class:"row"},listen(S.qs[n][0])));
-  quiz(box,S.qs[n][1],"You found it in the story.",()=>box.append(nextBtn(()=>n+1<S.qs.length?qa.replaceChildren(q(n+1)):win("story"))));return box};
+  quiz(box,S.qs[n][1],fact?"You used the facts well.":"You found it in the story.",()=>box.append(nextBtn(()=>n+1<S.qs.length?qa.replaceChildren(q(n+1)):fact?win("story"):story(0,true))));return box};
  const qa=el("div",{});
  const start=btn("I read it twice. Ask me!",()=>{start.disabled=true;qa.replaceChildren(q(0))},{class:"primary"});
- screen(head("Story Lantern"),el("div",{class:"card"},el("h2",{},S.title),el("p",{class:"small"},"Listen once while you follow along. Then read it aloud yourself."),el("div",{class:"row"},canSpeak?btn("▶ Read with me",read):null,canSpeak?btn("■ Stop",()=>{stop();spans.forEach(s=>s.classList.remove("hl"))}):null,lines),text),el("div",{class:"row"},start),qa);
+ screen(head("Story Lantern"),el("p",{},el("strong",{},fact?"Part 2 of 2: True facts":"Part 1 of 2: Story")),el("div",{class:"card"},el("h2",{},S.title),el("p",{class:"small"},"Listen once while you follow along. Then read it aloud yourself."),el("div",{class:"row"},canSpeak?btn("▶ Read with me",read):null,canSpeak?btn("■ Stop",()=>{stop();spans.forEach(s=>s.classList.remove("hl"))}):null,lines),text),el("div",{class:"row"},start),qa);
 }
 apply();home();
 </script>
