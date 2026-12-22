@@ -27,6 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 input[type=text]{width:100%;border:3px solid var(--accent);border-radius:14px;padding:12px;background:#fff}
 .small{font-size:.8em}
 select{border:2px solid var(--accent);border-radius:10px;background:#fff;padding:6px}
+button.hear{background:#6b3fa0;border-color:#6b3fa0;color:#fff}
 </style>
 </head>
 <body>
@@ -107,7 +108,7 @@ function stop(){token++;if(canSpeak)speechSynthesis.cancel()}
 function say(t,onend){if(!canSpeak)return;const u=new SpeechSynthesisUtterance(t);u.rate=st.rate;u.lang="en-US";if(onend)u.onend=onend;speechSynthesis.speak(u)}
 function el(tag,attrs={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k.startsWith("on"))n[k]=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?"":v)}n.append(...kids.filter(k=>k!=null&&k!==false));return n}
 const btn=(label,fn,attrs={})=>el("button",{type:"button",onclick:fn,...attrs},label);
-const listen=(t,label="🔊 Hear it")=>canSpeak?btn(label,()=>{stop();say(t)}):null;
+const listen=(t,label="🔊 Hear it")=>canSpeak?btn(label,()=>{stop();say(t)},{class:"hear"}):null;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function apply(){const r=document.documentElement.style;r.setProperty("--size",st.size+"px");r.setProperty("--space",st.space+"em")}
 function screen(...kids){stop();app.replaceChildren(...kids.filter(Boolean));window.scrollTo(0,0)}
