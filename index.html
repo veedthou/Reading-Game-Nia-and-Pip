@@ -105,7 +105,11 @@ const listen=(t,label="🔊 Hear it")=>canSpeak?btn(label,()=>{stop();say(t)}):n
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function apply(){const r=document.documentElement.style;r.setProperty("--size",st.size+"px");r.setProperty("--space",st.space+"em")}
 function screen(...kids){stop();app.replaceChildren(...kids.filter(Boolean));window.scrollTo(0,0)}
-function head(title,i,n){return el("div",{},el("div",{class:"row"},btn("← Map",home)),el("h1",{},title),i!=null?el("p",{},`Step ${i+1} of ${n}`):null)}
+const HELP={"Word Forge":"Tap the word parts in order. Then tap Check.","Trail Clues":"Read the sentence. Then tap the best answer.","Spell Bridge":"Look at the word. Tap Hide it. Type the word, then tap Check.","Story Lantern":"Tap Read with me. Read the story again yourself. Then tap I read it twice."};
+const HOW=["Tap a level: Trailhead, Climb, or Summit.","Tap a game.","Follow the words at the top of the game.","Tap Next to keep going.","Tap Map to go back."];
+const MEANS=[["Trailhead","Start here. The easiest words."],["Climb","The middle level. Longer words."],["Summit","The top level. The hardest words."]];
+function guide(){return el("div",{class:"card"},el("h2",{},"How to play"),el("ol",{},...HOW.map(t=>el("li",{},t))),el("h2",{},"What the levels mean"),...MEANS.map(([a,b])=>el("p",{},el("strong",{},a+": "),b)),el("div",{class:"row"},listen("How to play. "+HOW.join(" ")+" What the levels mean. "+MEANS.map(m=>m.join(". ")).join(" "),"🔊 Hear the directions")))}
+function head(title,i,n){return el("div",{},el("div",{class:"row"},btn("← Map",home)),el("h1",{},title),el("div",{class:"msg"},HELP[title]),el("div",{class:"row"},listen(HELP[title],"🔊 Hear the directions")),i!=null?el("p",{},`Step ${i+1} of ${n}`):null)}
 function picker(label,opts,val,fn){const s=el("select",{onchange:e=>{fn(+e.target.value);save();apply()}},...opts.map(([v,t])=>el("option",{value:v,selected:v==val},t)));return el("label",{},label+" ",s)}
 function scene(n){
  const sky=["#2b2f8f","#5b3fb0","#e0527a","#ff9f43","#35b7ff"][n];
@@ -155,8 +159,11 @@ function home(){
  const L=LEVELS[st.level];
  screen(scene(GAMES.filter(g=>st.done[st.level+g[0]]).length),el("h1",{},"Nia and Pip: The Lantern Trail"),
  el("p",{},"The mountain lantern has gone out. Help Nia and her stuffed teddy bear, Pip, light it again. Each game you finish adds a friend to the backpack."),
+ guide(),
+ el("h2",{},"Step 1: Tap a level"),
  el("div",{class:"row"},...LEVELS.map((l,i)=>btn(l.name,()=>{st.level=i;save();home()},{class:i==st.level?"primary":"","aria-pressed":String(i==st.level)}))),
  el("p",{class:"small"},`${L.name}: ${L.note}`),
+ el("h2",{},"Step 2: Tap a game"),
  el("div",{class:"col"},...GAMES.map(([id,name,desc,pal])=>btn(`${st.done[st.level+id]?"⭐ ":""}${name}: ${desc}`,()=>({build,clue,spell,story})[id](0)))),
  el("div",{class:"card"},el("h2",{},"Backpack"),el("p",{},GAMES.filter(g=>st.done[st.level+g[0]]).map(g=>g[3]).join("  ")||"Empty for now. Pip is waiting for friends.")),
  el("div",{class:"card"},el("h2",{},"Make it comfortable"),el("div",{class:"row"},
